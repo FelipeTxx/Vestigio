@@ -14,6 +14,7 @@
 /* Tiptap cria ProseMirror diretamente no DOM; esta classe precisa de CSS global. */
 .diary-prosemirror {
   display: block;
+  position: relative;
   width: 100%;
   min-height: inherit;
   box-sizing: border-box;
@@ -52,7 +53,7 @@
 }
 
 .diary-prosemirror [data-habit-mark] {
-  position: relative;
+  position: static;
   color: inherit;
   background-image: repeating-linear-gradient(
     135deg,
@@ -68,8 +69,6 @@
 .diary-prosemirror [data-habit-popover] {
   position: absolute;
   z-index: 20;
-  bottom: calc(100% + 11px);
-  left: 50%;
   display: none;
   align-items: center;
   gap: 8px;
@@ -81,8 +80,18 @@
   border: 1px solid var(--habit-tint-alternate);
   border-radius: 11px;
   box-shadow: 0 7px 20px rgba(38, 49, 40, 0.17), 0 2px 5px rgba(38, 49, 40, 0.07);
-  transform: translateX(-50%);
+  transform: translate(-50%, -100%);
   cursor: default;
+}
+
+/* Amplia a área clicável no pequeno intervalo entre a marcação e o balão. */
+.diary-prosemirror [data-habit-popover]::before {
+  position: absolute;
+  right: 0;
+  bottom: -12px;
+  left: 0;
+  height: 14px;
+  content: '';
 }
 
 .diary-prosemirror [data-habit-popover]::after {
@@ -143,7 +152,6 @@
 }
 
 .diary-prosemirror [data-habit-mark]:hover [data-habit-popover],
-.diary-prosemirror [data-habit-mark].habit-popover-open [data-habit-popover],
 .diary-prosemirror [data-habit-mark]:focus-within [data-habit-popover] {
   display: inline-flex;
 }

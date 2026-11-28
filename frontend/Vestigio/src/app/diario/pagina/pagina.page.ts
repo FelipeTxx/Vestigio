@@ -145,6 +145,8 @@ export class PaginaPage implements OnDestroy {
   private selectedHabitKey: string | null = null;
   private habitSelectionSequence = 0;
   private activeHabitPopover: HTMLElement | null = null;
+  private habitPopoverAnchorNode: Node | null = null;
+  private habitPopoverAnchorOffset = -1;
 
   constructor(
     private route: ActivatedRoute,
@@ -348,18 +350,52 @@ export class PaginaPage implements OnDestroy {
           spellcheck: 'true',
           'aria-label': 'Conteúdo da página do diário',
         },
+        handleKeyDown: (view, event) => {
+          if (event.key !== 'Enter' || event.shiftKey) return false;
+          const habitMark = view.state.schema.marks['habitHighlight'];
+          if (!habitMark) return false;
+          const currentMarks = view.state.storedMarks ?? view.state.selection.$from.marks();
+          const hasActiveHabit = this.activeTypingHabit !== null
+            || currentMarks.some(mark => mark.type === habitMark);
+          if (!hasActiveHabit) return false;
+
+          // Deixa o Enter padrão dividir o bloco e então remove o hábito apenas
+          // das marcas ativas do cursor, sem alterar o texto já marcado.
+          queueMicrotask(() => {
+            if (view.isDestroyed) return;
+            const currentHabitMark = view.state.schema.marks['habitHighlight'];
+            if (!currentHabitMark) return;
+            const marks = (view.state.storedMarks ?? view.state.selection.$from.marks())
+              .filter(mark => mark.type !== currentHabitMark);
+            view.dispatch(view.state.tr.setStoredMarks(marks));
+            this.activeTypingHabit = null;
+            this.selectedHabitKey = null;
+            this.changeDetector.markForCheck();
+          });
+          return false;
+        },
         handleDOMEvents: {
-          mouseover: (_view, event) => {
+          mouseover: (view, event) => {
             const target = event.target;
             if (!(target instanceof HTMLElement)) return false;
-            const markElement = target.closest<HTMLElement>('[data-habit-mark]');
-            if (markElement) this.openHabitPopover(markElement);
+            if (target.closest('[data-habit-popover]')) return false;
+            this.positionHabitPopover(view.dom, event as MouseEvent, target);
             return false;
+          },
+          mousedown: (_view, event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLElement) || !target.closest('[data-habit-popover]')) return false;
+            event.preventDefault();
+            return true;
           },
           click: (view, event) => {
             const target = event.target;
             if (!(target instanceof HTMLElement)) return false;
             const removeButton = target.closest<HTMLElement>('[data-habit-remove]');
+            if (target.closest('[data-habit-popover]') && !removeButton) {
+              event.preventDefault();
+              return true;
+            }
             const markElement = removeButton?.closest<HTMLElement>('[data-habit-mark]');
             const contentElement = markElement?.querySelector<HTMLElement>('[data-habit-content]');
             if (!removeButton || !markElement || !contentElement) return false;
@@ -550,16 +586,52 @@ export class PaginaPage implements OnDestroy {
     this.selectedHabitKey = keys.size === 1 ? [...keys][0] : null;
   }
 
-  private openHabitPopover(markElement: HTMLElement): void {
-    if (this.activeHabitPopover === markElement) return;
-    this.closeHabitPopover();
-    markElement.classList.add('habit-popover-open');
-    this.activeHabitPopover = markElement;
+  private positionHabitPopover(editorElement: HTMLElement, event: MouseEvent, target: HTMLElement): void {
+    const range = document.caretRangeFromPoint?.(event.clientX, event.clientY);
+    const textNode = range?.startContainer;
+    const markElement = (textNode?.parentElement?.closest<HTMLElement>('[data-habit-mark]'))
+      ?? target.closest<HTMLElement>('[data-habit-mark]');
+    if (!markElement || !editorElement.contains(markElement)) return;
+
+    const anchorOffset = range?.startOffset ?? -1;
+    if (this.activeHabitPopover === markElement
+      && this.habitPopoverAnchorNode === textNode
+      && this.habitPopoverAnchorOffset === anchorOffset) return;
+
+    if (this.activeHabitPopover !== markElement) {
+      this.closeHabitPopover();
+      this.activeHabitPopover = markElement;
+    }
+
+    this.habitPopoverAnchorNode = textNode ?? null;
+    this.habitPopoverAnchorOffset = anchorOffset;
+    const popover = markElement.querySelector<HTMLElement>('[data-habit-popover]');
+    if (!popover) return;
+
+    const letterRange = range?.cloneRange();
+    if (letterRange?.startContainer.nodeType === Node.TEXT_NODE) {
+      const length = letterRange.startContainer.textContent?.length ?? 0;
+      const offset = Math.min(letterRange.startOffset, Math.max(0, length - 1));
+      letterRange.setStart(letterRange.startContainer, offset);
+      letterRange.setEnd(letterRange.startContainer, Math.min(length, offset + 1));
+    }
+    const letterRect = letterRange?.getBoundingClientRect();
+    const fallbackRect = target.getBoundingClientRect();
+    const anchorX = letterRect && letterRect.width > 0
+      ? letterRect.left + letterRect.width / 2
+      : Math.min(Math.max(event.clientX, fallbackRect.left), fallbackRect.right);
+    const anchorY = letterRect && letterRect.height > 0 ? letterRect.top : fallbackRect.top;
+
+    const editorRect = editorElement.getBoundingClientRect();
+    popover.style.left = `${anchorX - editorRect.left + editorElement.scrollLeft}px`;
+    popover.style.top = `${anchorY - editorRect.top + editorElement.scrollTop - 10}px`;
   }
 
   private closeHabitPopover(): void {
-    this.activeHabitPopover?.classList.remove('habit-popover-open');
+    this.activeHabitPopover?.querySelector<HTMLElement>('[data-habit-popover]')?.removeAttribute('style');
     this.activeHabitPopover = null;
+    this.habitPopoverAnchorNode = null;
+    this.habitPopoverAnchorOffset = -1;
   }
 
   toggleHabit(){

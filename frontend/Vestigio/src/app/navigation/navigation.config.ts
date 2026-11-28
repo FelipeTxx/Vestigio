@@ -26,7 +26,8 @@ export const NAVIGATION_SECTIONS: NavigationSection[] = [
     title: 'Seu espaço',
     items: [
       { id: 'home', label: 'Visão geral', route: '/home', icon: 'home-outline' },
-      { id: 'diario', label: 'Diário', route: '/diario', icon: 'book-outline' }
+      { id: 'diario', label: 'Diário', route: '/diario', icon: 'book-outline' },
+      { id: 'conf', label: 'Configurações', route: '/user-config', icon: 'cog' }
     ]
   },
   {
