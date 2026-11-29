@@ -11,6 +11,7 @@ import {
 import { UserConfigService } from './user-config.service';
 import { AuthService } from '../services/auth.service';
 import { HelpingService } from '../services/HelpingServices/helpingService';
+import { QuillLoadState } from '../shared/quill-skeleton';
 
 @Component({
   selector: 'app-user-config',
@@ -29,6 +30,11 @@ export class UserConfig {
   letterSpacing: number | null = null;
   loadingConfig = true;
   configLoadError = false;
+  configSkeletonVisible = true;
+
+  get configSkeletonState(): QuillLoadState {
+    return this.configLoadError ? 'error' : this.loadingConfig ? 'loading' : 'done';
+  }
 
   config: any = {
     user_id: null,
@@ -88,6 +94,7 @@ export class UserConfig {
   }
 
   getConfig(){
+    if (this.configId === null) this.configSkeletonVisible = true;
     this.loadingConfig = true;
     this.configLoadError = false;
 

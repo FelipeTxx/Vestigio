@@ -1,6 +1,6 @@
 <ion-content class="diary-writing-content" [fullscreen]="true">
   <section class="pagina-view">
-    <div class="writing-shell">
+    <div class="writing-shell" [attr.aria-busy]="pageSkeletonVisible">
       <header class="writing-topbar">
         <button class="back-button" type="button" (click)="returnToPages()">
           <ion-icon name="arrow-back-outline"></ion-icon>
@@ -20,9 +20,19 @@
         <span class="writing-date" *ngIf="formattedDate">{{ formattedDate }}</span>
       </div>
 
-      <input class="diary-title-input" type="text" maxlength="100"
-             [ngModel]="page.title" (ngModelChange)="titleChanged($event)"
-             aria-label="Título da página" placeholder="Dê um título para esta página">
+      <div class="diary-title-stack" [class.is-writing]="pageSkeletonVisible">
+        <div class="diary-title-input diary-title-writing" [quillText]="page.title"
+             [quillTextWaiting]="pageState === 'loading'"
+             (quillTextFinished)="onPageTextWritten()"></div>
+        <input class="diary-title-input" type="text" maxlength="100"
+               [ngModel]="page.title" (ngModelChange)="titleChanged($event)"
+               aria-label="Título da página" placeholder="Dê um título para esta página">
+      </div>
+
+      <div class="editor-toolbar-stack" [class.is-writing]="pageSkeletonVisible">
+        <div class="editor-toolbar editor-toolbar-writing" aria-hidden="true">
+          <span *ngFor="let mark of [0, 1, 2, 3, 4, 5]"></span>
+        </div>
 
       <div class="editor-toolbar" *ngIf="editor as activeEditor" aria-label="Formatação do texto">
         <button type="button" aria-label="Negrito" title="Negrito"
@@ -70,13 +80,18 @@
           </button>
         </div>
       </div>
+      </div>
 
-      <div class="editor-surface" *ngIf="editor as activeEditor"
-           (click)="focusEditorAt($event)"
-           [class.has-content]="!activeEditor.isEmpty"
+      <div class="editor-surface" [class.is-writing]="pageSkeletonVisible"
+           (click)="!pageSkeletonVisible && focusEditorAt($event)"
+           [class.has-content]="pageSkeletonVisible || (!!editor && !editor.isEmpty)"
            [style.line-height]="typography?.lineSpacing"
            [style.letter-spacing.px]="typography?.letterSpacing">
-        <tiptap-editor [editor]="activeEditor"></tiptap-editor>
+        <div class="editor-text-writing" [class.is-finished]="!pageSkeletonVisible"
+             [quillText]="page.content" [quillTextHtml]="true"
+             [quillTextWaiting]="pageState === 'loading'"
+             (quillTextFinished)="onPageTextWritten()"></div>
+        <tiptap-editor *ngIf="editor as activeEditor" [editor]="activeEditor"></tiptap-editor>
       </div>
 
       <div class="writing-footer">

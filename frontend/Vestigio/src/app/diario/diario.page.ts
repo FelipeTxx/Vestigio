@@ -4,6 +4,7 @@ import { AuthService } from '../services/auth.service';
 import { HelpingService } from '../services/HelpingServices/helpingService';
 import { DiarioService } from './diario.service';
 import { Diary, DiaryInput } from './diario.models';
+import { QuillLoadState } from '../shared/quill-skeleton';
 
 @Component({
   selector: 'app-diario',
@@ -13,6 +14,7 @@ import { Diary, DiaryInput } from './diario.models';
 })
 export class DiarioPage {
   diaries: Diary[] = [];
+  diariesState: QuillLoadState = 'loading';
   user: any;
   showDiaryDialog = false;
   editingDiary: Diary | null = null;
@@ -48,14 +50,17 @@ export class DiarioPage {
   }
 
   listDiaries(): void {
+    this.diariesState = 'loading';
     this.diarioService.listDiaries().subscribe({
       next: diaries => {
         this.diaries = [...diaries].sort((first, second) =>
           new Date(second.created_at || 0).getTime() - new Date(first.created_at || 0).getTime(),
         );
+        this.diariesState = 'done';
         this.changeDetector.markForCheck();
       },
       error: error => {
+        this.diariesState = 'error';
         console.error(error);
         this.helperService.showToast(error.message);
       },

@@ -29,6 +29,7 @@ import { HelpingService } from '../../services/HelpingServices/helpingService';
 import { UserConfigService } from '../../user-config/user-config.service';
 import { DiaryPageEntry, DiaryTypography, HabitRegisterInput } from '../diario.models';
 import { DiarioService } from '../diario.service';
+import { QuillLoadState } from '../../shared/quill-skeleton';
 
 interface HabitTypeOption {
   id: number;
@@ -127,6 +128,10 @@ export class PaginaPage implements OnDestroy {
   formattedDate = '';
   canDelete = false;
   showDeleteConfirmation = false;
+  pageState: QuillLoadState = 'loading';
+  pageSkeletonVisible = true;
+  private pageTextWritesCompleted = 0;
+  private displayedPageId = 0;
 
   private diaryId = 0;
   private pageId = 0;
@@ -189,6 +194,16 @@ export class PaginaPage implements OnDestroy {
       return;
     }
 
+    if (this.displayedPageId !== this.pageId) {
+      this.pageState = 'loading';
+      this.pageSkeletonVisible = true;
+      this.pageTextWritesCompleted = 0;
+      this.page = { id: this.pageId, diary_id: this.diaryId, user_id: 0, title: '', content: '' };
+      this.pageNumber = 1;
+      this.formattedDate = '';
+      this.destroyEditor();
+    }
+
     this.diarioService.getPage(this.pageId).subscribe({
       next: page => {
         if (page.diary_id !== this.diaryId) {
@@ -196,10 +211,13 @@ export class PaginaPage implements OnDestroy {
           return;
         }
         this.page = page;
+        this.displayedPageId = page.id;
+        this.pageTextWritesCompleted = 0;
         user_id = page.user_id;
         this.canDelete = true;
         this.formattedDate = page.created_at ? this.formatDate(page.created_at) : '';
         this.initializeEditor(page.content || '<p></p>');
+        this.pageState = 'done';
         this.changeDetector.markForCheck();
         this.loadTypography(page.user_id);
         
@@ -216,6 +234,7 @@ export class PaginaPage implements OnDestroy {
         
       },
       error: error => {
+        this.pageState = 'error';
         console.error(error);
         this.helperService.showToast(error.message);
         this.backToPages();
@@ -236,6 +255,15 @@ export class PaginaPage implements OnDestroy {
   ngOnDestroy(): void {
     this.updateSubject.complete();
     this.destroyEditor();
+  }
+
+  onPageTextWritten(): void {
+    if (this.pageState !== 'done' || !this.pageSkeletonVisible) return;
+    this.pageTextWritesCompleted++;
+    if (this.pageTextWritesCompleted >= 2) {
+      this.pageSkeletonVisible = false;
+      this.changeDetector.markForCheck();
+    }
   }
 
   titleChanged(title: string): void {

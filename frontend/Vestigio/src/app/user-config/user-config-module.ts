@@ -5,6 +5,7 @@ import { IonicModule } from '@ionic/angular/lazy';
 
 import { UserConfigRoutingModule } from './user-config-routing-module';
 import { UserConfig } from './user-config';
+import { QuillSkeletonModule } from '../shared/quill-skeleton';
 
 
 @NgModule({
@@ -15,7 +16,8 @@ import { UserConfig } from './user-config';
     CommonModule,
     FormsModule,
     IonicModule,
-    UserConfigRoutingModule
+    UserConfigRoutingModule,
+    QuillSkeletonModule,
   ]
 })
 export class UserConfigModule { }

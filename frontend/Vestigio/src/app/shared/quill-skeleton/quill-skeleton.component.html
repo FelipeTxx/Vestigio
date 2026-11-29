@@ -1,0 +1,21 @@
+<span class="qs-sr" role="status">{{ label }}</span>
+
+<ng-template #cardTpl let-i="i">
+  <div class="qs-card qs-pending"
+       [ngClass]="'qs-' + variant"
+       [style.--qs-accent]="accents[i] || null"
+       [style.min-height]="minHeight"
+       aria-hidden="true">
+    <svg class="qs-svg" focusable="false"></svg>
+  </div>
+</ng-template>
+
+<ng-container *ngFor="let slot of slots; let i = index">
+  <div class="qs-node" *ngIf="roadmap; else bare">
+    <span class="qs-dot" aria-hidden="true"></span>
+    <ng-container *ngTemplateOutlet="cardTpl; context: { i: i }"></ng-container>
+  </div>
+  <ng-template #bare>
+    <ng-container *ngTemplateOutlet="cardTpl; context: { i: i }"></ng-container>
+  </ng-template>
+</ng-container>

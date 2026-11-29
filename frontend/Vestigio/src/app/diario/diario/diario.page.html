@@ -3,6 +3,7 @@
     <app-diarios-list
       mode="pages"
       [pages]="pageCards"
+      [loadState]="pagesState"
       [selectedDiary]="diary"
       [currentStreak]="currentStreak"
       (pageSelected)="openPage($event)"

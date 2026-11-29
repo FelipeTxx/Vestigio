@@ -125,6 +125,52 @@ ion-content.diary-writing-content {
   outline: 0;
 }
 
+.diary-title-stack {
+  position: relative;
+  min-height: 1.2em;
+  margin-bottom: 21px;
+}
+
+.diary-title-stack .diary-title-input {
+  margin: 0;
+  transition: opacity 140ms ease;
+}
+
+.diary-title-stack .diary-title-writing {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.diary-title-stack input {
+  position: relative;
+  opacity: 0;
+}
+
+.diary-title-stack.is-writing .diary-title-writing {
+  opacity: 1;
+}
+
+.diary-title-stack.is-writing input {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.diary-title-stack:not(.is-writing) .diary-title-writing {
+  opacity: 0;
+}
+
+.diary-title-stack:not(.is-writing) input {
+  opacity: 1;
+}
+
+.diary-title-writing {
+  min-height: 1.2em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .diary-title-input::placeholder {
   color: #c1bab3;
 }
@@ -144,6 +190,50 @@ ion-content.diary-writing-content {
   background: #f1f3ed;
   border: 1px solid #e3e8df;
   border-radius: 11px;
+}
+
+.editor-toolbar-writing span {
+  display: block;
+  width: 32px;
+  height: 31px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(113, 141, 117, 0.12), rgba(113, 141, 117, 0.04));
+}
+
+.editor-toolbar-stack {
+  position: relative;
+  min-height: 53px;
+  margin-bottom: 6px;
+}
+
+.editor-toolbar-stack .editor-toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  margin: 0;
+  transition: opacity 140ms ease;
+}
+
+.editor-toolbar-stack .editor-toolbar-writing {
+  opacity: 0;
+}
+
+.editor-toolbar-stack.is-writing .editor-toolbar-writing {
+  opacity: 1;
+}
+
+.editor-toolbar-stack.is-writing .editor-toolbar:not(.editor-toolbar-writing) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.editor-toolbar-stack:not(.is-writing) .editor-toolbar-writing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.editor-toolbar-stack:not(.is-writing) .editor-toolbar:not(.editor-toolbar-writing) {
+  opacity: 1;
 }
 
 .editor-toolbar button {
@@ -429,6 +519,42 @@ ion-content.diary-writing-content {
   cursor: text;
 }
 
+.editor-surface.is-writing {
+  pointer-events: none;
+}
+
+.editor-surface.is-writing tiptap-editor {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.editor-surface tiptap-editor {
+  opacity: 1;
+  transition: opacity 140ms ease;
+}
+
+.editor-text-writing {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 20px 4px 26px;
+  color: #4c4a49;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  opacity: 1;
+  transition: opacity 140ms ease;
+  pointer-events: none;
+}
+
+.editor-text-writing.is-finished {
+  opacity: 0;
+}
+
 .editor-surface:not(.has-content)::before {
   position: absolute;
   top: 20px;
@@ -474,6 +600,11 @@ ion-content.diary-writing-content {
 
   .editor-surface {
     min-height: clamp(150px, calc(100dvh - 410px), 330px);
+    padding: 18px 2px 24px;
+    font-size: 15px;
+  }
+
+  .editor-text-writing {
     padding: 18px 2px 24px;
     font-size: 15px;
   }

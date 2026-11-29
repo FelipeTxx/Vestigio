@@ -6,7 +6,7 @@
       <p>Cuide das informações da sua conta e deixe o diário confortável para você.</p>
     </header>
 
-    <form class="settings-form" (submit)="$event.preventDefault()">
+    <form class="settings-form" (submit)="$event.preventDefault()" [attr.aria-busy]="configSkeletonVisible">
       <section class="settings-card profile-card" aria-labelledby="profile-heading">
         <div class="section-heading">
           <span class="section-icon profile-icon"><ion-icon name="person-circle-outline"></ion-icon></span>
@@ -50,16 +50,16 @@
         </button>
       </section>
 
-      <section class="settings-card config-state" *ngIf="loadingConfig" role="status">
-        Carregando as preferências do diário…
-      </section>
+      <app-quill-skeleton *ngIf="configSkeletonVisible" variant="panel" minHeight="420px"
+        [state]="configSkeletonState" label="Carregando as preferências do diário…"
+        (finished)="configSkeletonVisible = false"></app-quill-skeleton>
 
-      <section class="settings-card config-state config-error" *ngIf="configLoadError" role="alert">
+      <section class="settings-card config-state config-error" *ngIf="!configSkeletonVisible && configLoadError" role="alert">
         <span>Não foi possível carregar as preferências do diário.</span>
         <button type="button" (click)="getConfig()">Tentar novamente</button>
       </section>
 
-      <section class="settings-card diary-card" *ngIf="!loadingConfig && !configLoadError" aria-labelledby="diary-heading">
+      <section class="settings-card diary-card qs-reveal" *ngIf="!configSkeletonVisible && !configLoadError" aria-labelledby="diary-heading">
         <div class="section-heading">
           <span class="section-icon diary-icon"><ion-icon name="book-outline"></ion-icon></span>
           <div>

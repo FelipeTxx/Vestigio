@@ -4,6 +4,7 @@
 }
 
 .diary-grid {
+  position: relative;
   display: grid;
   width: min(900px, 100%);
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -142,6 +143,7 @@
 }
 
 .diary-card-main > strong {
+  min-height: 1.25em;
   overflow: hidden;
   color: #353e38;
   font-family: Georgia, 'Times New Roman', serif;
@@ -155,6 +157,7 @@
 .diary-description {
   display: -webkit-box;
   overflow: hidden;
+  min-height: 3.2em;
   margin-top: 7px;
   color: #7c837d;
   font-size: 11px;
@@ -492,6 +495,7 @@
 }
 
 .page-card-number {
+  min-height: 1.3em;
   color: #718777;
   font-size: 9px;
   font-weight: 800;
@@ -528,6 +532,7 @@
 }
 
 .page-card > strong {
+  min-height: 1.25em;
   max-width: 100%;
   overflow: hidden;
   color: #343b37;
@@ -543,6 +548,7 @@
 .page-card-excerpt {
   display: -webkit-box;
   overflow: hidden;
+  min-height: 3.3em;
   margin-top: 7px;
   color: #777d76;
   font-size: 11px;
@@ -682,6 +688,7 @@
     gap: 13px;
   }
 
+
   .diary-card,
   .add-diary-card {
     min-height: 182px;
@@ -718,6 +725,7 @@
   .roadmap-track {
     padding: 3px 0 18px 38px;
   }
+
 
   .roadmap-track::before {
     top: 11px;

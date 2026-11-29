@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Diary, DiaryPageCard, DiaryPageEntry } from '../diario.models';
 import { DiarioService } from '../diario.service';
 import { HelpingService } from '../../services/HelpingServices/helpingService';
+import { QuillLoadState } from '../../shared/quill-skeleton';
 
 @Component({
   selector: 'app-diario-pages',
@@ -13,6 +14,7 @@ import { HelpingService } from '../../services/HelpingServices/helpingService';
 export class DiarioPagesPage {
   diary: Diary | null = null;
   pages: DiaryPageEntry[] = [];
+  pagesState: QuillLoadState = 'loading';
   private diaryId = 0;
 
   constructor(
@@ -31,6 +33,7 @@ export class DiarioPagesPage {
     }
 
     this.diaryId = diaryId;
+    this.pagesState = 'loading';
     this.diarioService.getDiary(diaryId).subscribe({
       next: diary => {
         if (this.diaryId !== diaryId) return;
@@ -49,9 +52,11 @@ export class DiarioPagesPage {
         this.pages = [...pages].sort((first, second) =>
           new Date(first.created_at || 0).getTime() - new Date(second.created_at || 0).getTime(),
         );
+        this.pagesState = 'done';
         this.changeDetector.markForCheck();
       },
       error: error => {
+        this.pagesState = 'error';
         console.error(error);
         this.helperService.showToast(error.message);
       },

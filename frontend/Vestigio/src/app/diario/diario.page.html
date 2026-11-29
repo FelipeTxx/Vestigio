@@ -3,6 +3,7 @@
     <app-diarios-list
       mode="diaries"
       [diaries]="diaries"
+      [loadState]="diariesState"
       (diarySelected)="openDiary($event)"
       (addDiary)="addDiary()"
       (editDiary)="editDiary($event)">

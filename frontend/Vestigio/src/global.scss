@@ -11,6 +11,56 @@
 
 @use "./app/app.component.scss";
 
+.qs-reveal {
+  animation: qs-reveal 360ms ease-out backwards;
+}
+
+.qwt-pen {
+  display: inline-block;
+  color: #718d75;
+  font: 0.9em/1.2 Georgia, 'Times New Roman', serif;
+  transform-origin: 75% 85%;
+  animation: qwt-dip 620ms ease-in-out infinite;
+}
+
+.qwt-ink {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 2px;
+  vertical-align: baseline;
+  background: #8faf92;
+  border-radius: 50%;
+  opacity: 0.65;
+  animation: qwt-ink 620ms ease-in-out infinite;
+}
+
+.qwt-cursor {
+  color: #8faf92;
+  font-family: Arial, sans-serif;
+}
+
+@keyframes qwt-dip {
+  0%, 100% { transform: translateY(-2px) rotate(-14deg); }
+  46%, 58% { transform: translateY(2px) rotate(8deg); }
+}
+
+@keyframes qwt-ink {
+  0%, 40%, 100% { transform: scale(0.65); opacity: 0.4; }
+  52% { transform: scale(1.25); opacity: 0.9; }
+}
+
+@keyframes qs-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qs-reveal { animation: none; }
+  .qwt-pen,
+  .qwt-ink { animation: none; }
+}
+
 /* Tiptap cria ProseMirror diretamente no DOM; esta classe precisa de CSS global. */
 .diary-prosemirror {
   display: block;
